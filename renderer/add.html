@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add New Task</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Add New Task</h2>
+  <div id="errorMsg" class="error"></div>
+  <form id="addForm">
+    <div class="form-group">
+      <label>Task Title *</label>
+      <input type="text" id="title" placeholder="e.g. Electron Lab Report">
+    </div>
+    <div class="form-group">
+      <label>Course / Category</label>
+      <input type="text" id="course" placeholder="e.g. CSE-402">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="description" rows="3" placeholder="Task details..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Due Date *</label>
+      <input type="date" id="dueDate">
+    </div>
+    <div class="form-group">
+      <label>Priority</label>
+      <select id="priority">
+        <option value="Low">Low</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="High">High</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Task</button>
+  </form>
+  <script src="add.js"></script>
+</body>
+</html>

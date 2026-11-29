@@ -6,29 +6,57 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="top-bar">
-    <h1>Student Task & Reminder Manager</h1>
-    <button class="btn btn-primary" id="btnAdd">+ Add New Task</button>
+
+  <div class="header">
+    <div>
+      <h1>Student Task & Reminder Manager</h1>
+      <p>Track coursework, deadlines, and priorities in one place</p>
+    </div>
+    <button class="btn btn-primary" id="btnAdd">+ New Task</button>
   </div>
 
-  <div class="filters">
-    <button class="filter-btn active" data-filter="All">All Tasks</button>
-    <button class="filter-btn" data-filter="Pending">Pending</button>
-    <button class="filter-btn" data-filter="Completed">Completed</button>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Total</div>
+      <div class="stat-value" id="statTotal">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Pending</div>
+      <div class="stat-value" id="statPending">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Completed</div>
+      <div class="stat-value" id="statCompleted">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">High Priority</div>
+      <div class="stat-value" id="statHigh">0</div>
+    </div>
   </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Title</th>
-        <th>Due Date</th>
-        <th>Priority</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody id="taskTableBody"></tbody>
-  </table>
+  <div class="toolbar">
+    <div class="segmented">
+      <button class="filter-btn active" data-filter="All">All</button>
+      <button class="filter-btn" data-filter="Pending">Pending</button>
+      <button class="filter-btn" data-filter="Completed">Completed</button>
+    </div>
+    <input class="search" type="text" id="searchInput" placeholder="Search by title or course...">
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Due Date</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="taskTableBody"></tbody>
+    </table>
+  </div>
 
   <script src="index.js"></script>
 </body>

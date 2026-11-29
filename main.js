@@ -8,27 +8,36 @@ let addWindow = null;
 let editWindow = null;
 let detailsWindow = null;
 
-// Helper: Read & Write JSON
+// Safe Read & Write JSON (খালি ফাইল থাকলেও ক্র্যাশ করবে না)
 function readTasks() {
-  if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, JSON.stringify([]));
-  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
+  try {
+    if (!fs.existsSync(DATA_FILE)) {
+      fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+      return [];
+    }
+    const content = fs.readFileSync(DATA_FILE, 'utf-8').trim();
+    return content ? JSON.parse(content) : [];
+  } catch (err) {
+    return [];
+  }
 }
+
 function writeTasks(tasks) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(tasks, null, 2));
 }
 
 function createMainWindow() {
   mainWindow = new BrowserWindow({
-    width: 950, height: 650,
+    width: 950,
+    height: 650,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
       contextIsolation: true
     }
   });
-  mainWindow.loadFile('renderer/index.html');
+  mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
-  // Custom Application Menu
   const menu = Menu.buildFromTemplate([
     {
       label: 'File',
@@ -43,24 +52,35 @@ function createMainWindow() {
   Menu.setApplicationMenu(menu);
 }
 
-// Single Instance Child Windows
 function openAddWindow() {
   if (addWindow) { addWindow.focus(); return; }
   addWindow = new BrowserWindow({
-    width: 450, height: 550, parent: mainWindow,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), nodeIntegration: false, contextIsolation: true }
+    width: 480,
+    height: 640,
+    parent: mainWindow,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: false,
+      contextIsolation: true
+    }
   });
-  addWindow.loadFile('renderer/add.html');
+  addWindow.loadFile(path.join(__dirname, 'renderer', 'add.html'));
   addWindow.on('closed', () => { addWindow = null; });
 }
 
 function openEditWindow(taskId) {
   if (editWindow) { editWindow.focus(); return; }
   editWindow = new BrowserWindow({
-    width: 450, height: 550, parent: mainWindow,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), nodeIntegration: false, contextIsolation: true }
+    width: 480,
+    height: 680,
+    parent: mainWindow,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: false,
+      contextIsolation: true
+    }
   });
-  editWindow.loadFile('renderer/edit.html');
+  editWindow.loadFile(path.join(__dirname, 'renderer', 'edit.html'));
   editWindow.webContents.once('did-finish-load', () => {
     const task = readTasks().find(t => t.id === taskId);
     editWindow.webContents.send('load-task-data', task);
@@ -71,10 +91,16 @@ function openEditWindow(taskId) {
 function openDetailsWindow(taskId) {
   if (detailsWindow) { detailsWindow.focus(); return; }
   detailsWindow = new BrowserWindow({
-    width: 450, height: 450, parent: mainWindow,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), nodeIntegration: false, contextIsolation: true }
+    width: 480,
+    height: 500,
+    parent: mainWindow,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: false,
+      contextIsolation: true
+    }
   });
-  detailsWindow.loadFile('renderer/details.html');
+  detailsWindow.loadFile(path.join(__dirname, 'renderer', 'details.html'));
   detailsWindow.webContents.once('did-finish-load', () => {
     const task = readTasks().find(t => t.id === taskId);
     detailsWindow.webContents.send('load-task-data', task);
@@ -82,7 +108,7 @@ function openDetailsWindow(taskId) {
   detailsWindow.on('closed', () => { detailsWindow = null; });
 }
 
-// IPC Listeners & Handlers
+// IPC Handlers
 ipcMain.on('window:add', openAddWindow);
 ipcMain.on('window:edit', (_e, id) => openEditWindow(id));
 ipcMain.on('window:details', (_e, id) => openDetailsWindow(id));
@@ -92,11 +118,11 @@ ipcMain.handle('tasks:getById', (_e, id) => readTasks().find(t => t.id === id));
 
 ipcMain.handle('tasks:add', (_e, newTask) => {
   const tasks = readTasks();
-  newTask.id = 'TSK-' + Date.now().toString().slice(-5); // Auto-generated ID
+  newTask.id = 'TSK-' + Date.now().toString().slice(-5);
   newTask.status = 'Pending';
   tasks.push(newTask);
   writeTasks(tasks);
-  mainWindow.webContents.send('refresh-dashboard');
+  if (mainWindow) mainWindow.webContents.send('refresh-dashboard');
   if (addWindow) addWindow.close();
   return true;
 });
@@ -104,7 +130,7 @@ ipcMain.handle('tasks:add', (_e, newTask) => {
 ipcMain.handle('tasks:update', (_e, updatedTask) => {
   const tasks = readTasks().map(t => (t.id === updatedTask.id ? updatedTask : t));
   writeTasks(tasks);
-  mainWindow.webContents.send('refresh-dashboard');
+  if (mainWindow) mainWindow.webContents.send('refresh-dashboard');
   if (editWindow) editWindow.close();
   return true;
 });
@@ -112,7 +138,7 @@ ipcMain.handle('tasks:update', (_e, updatedTask) => {
 ipcMain.handle('tasks:complete', (_e, id) => {
   const tasks = readTasks().map(t => (t.id === id ? { ...t, status: 'Completed' } : t));
   writeTasks(tasks);
-  mainWindow.webContents.send('refresh-dashboard');
+  if (mainWindow) mainWindow.webContents.send('refresh-dashboard');
 });
 
 ipcMain.handle('tasks:delete', async (_e, id) => {
@@ -126,7 +152,7 @@ ipcMain.handle('tasks:delete', async (_e, id) => {
   if (result.response === 1) {
     const tasks = readTasks().filter(t => t.id !== id);
     writeTasks(tasks);
-    mainWindow.webContents.send('refresh-dashboard');
+    if (mainWindow) mainWindow.webContents.send('refresh-dashboard');
   }
 });
 

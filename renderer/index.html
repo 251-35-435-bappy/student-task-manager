@@ -2,48 +2,65 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Task & Reminder Manager</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <div class="header">
+  <header class="header">
     <div>
       <h1>Student Task & Reminder Manager</h1>
-      <p>Track coursework, deadlines, and priorities in one place</p>
+      <p id="todayLabel"></p>
     </div>
-    <button class="btn btn-primary" id="btnAdd">+ New Task</button>
-  </div>
+    <button class="btn btn-primary" id="btnAdd" title="Create a new task (Ctrl+N)">+ New Task</button>
+  </header>
 
-  <div class="stats">
+  <section class="stats">
     <div class="stat">
       <div class="stat-label">Total</div>
       <div class="stat-value" id="statTotal">0</div>
     </div>
     <div class="stat">
       <div class="stat-label">Pending</div>
-      <div class="stat-value" id="statPending">0</div>
+      <div class="stat-value text-warning" id="statPending">0</div>
     </div>
     <div class="stat">
       <div class="stat-label">Completed</div>
-      <div class="stat-value" id="statCompleted">0</div>
+      <div class="stat-value text-success" id="statCompleted">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Overdue</div>
+      <div class="stat-value text-danger" id="statOverdue">0</div>
     </div>
     <div class="stat">
       <div class="stat-label">High Priority</div>
-      <div class="stat-value" id="statHigh">0</div>
+      <div class="stat-value text-danger" id="statHigh">0</div>
     </div>
-  </div>
+  </section>
 
-  <div class="toolbar">
-    <div class="segmented">
-      <button class="filter-btn active" data-filter="All">All</button>
-      <button class="filter-btn" data-filter="Pending">Pending</button>
-      <button class="filter-btn" data-filter="Completed">Completed</button>
+  <section class="toolbar">
+    <div class="segmented" id="filterGroup">
+      <button class="filter-btn active" data-filter="All">All <span class="count" id="cntAll">0</span></button>
+      <button class="filter-btn" data-filter="Pending">Pending <span class="count" id="cntPending">0</span></button>
+      <button class="filter-btn" data-filter="Completed">Completed <span class="count" id="cntCompleted">0</span></button>
     </div>
-    <input class="search" type="text" id="searchInput" placeholder="Search by title or course...">
-  </div>
 
-  <div class="card">
+    <div class="toolbar-right">
+      <select id="sortSelect" class="sort-select" title="Sort tasks">
+        <option value="due">Sort: Due date</option>
+        <option value="priority">Sort: Priority</option>
+        <option value="title">Sort: Title</option>
+      </select>
+
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Search title or course... (Ctrl+F)">
+        <button class="clear-btn" id="clearSearch" title="Clear search" hidden>&times;</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
     <table>
       <thead>
         <tr>
@@ -51,12 +68,19 @@
           <th>Due Date</th>
           <th>Priority</th>
           <th>Status</th>
-          <th>Actions</th>
+          <th class="actions-col">Actions</th>
         </tr>
       </thead>
       <tbody id="taskTableBody"></tbody>
     </table>
-  </div>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <div class="empty-icon">📭</div>
+      <p id="emptyText">No tasks yet. Click "+ New Task" to get started.</p>
+    </div>
+  </section>
+
+  <footer class="footer" id="footerInfo"></footer>
 
   <script src="index.js"></script>
 </body>

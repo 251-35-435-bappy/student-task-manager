@@ -16,5 +16,14 @@
     "dueDate": "2026-11-29",
     "priority": "Medium",
     "status": "Completed"
+  },
+  {
+    "title": "Assignment",
+    "course": "SE-253",
+    "description": "logic Gate",
+    "dueDate": "2026-12-05",
+    "priority": "High",
+    "id": "TSK-36197",
+    "status": "Pending"
   }
 ]

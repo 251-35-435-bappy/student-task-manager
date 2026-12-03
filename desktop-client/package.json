@@ -1,0 +1,12 @@
+{
+  "name": "smart-student-task-manager",
+  "version": "1.0.0",
+  "description": "Smart Student Task Manager Desktop Client",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^33.0.0"
+  }
+}
